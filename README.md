@@ -2,10 +2,10 @@
 
 An ultra-minimal, one-tap calling Android app built with **Rust** and **Slint** — designed for moms, grandmas, and anyone who finds modern smartphones overwhelming.
 
-[![Download Latest APK](https://img.shields.io/badge/Download-Android%20APK-15803D?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rabin21glan/call-helper/releases/latest/download/call-helper.apk)
+[![Download Latest APK](https://img.shields.io/badge/Download-Android%20APK-15803D?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Rabin18Glan/call-helper/releases/latest/download/call-helper.apk)
 
-> **Direct APK Download:** [call-helper.apk (Latest Release)](https://github.com/rabin21glan/call-helper/releases/latest/download/call-helper.apk)  
-> **All Releases:** [GitHub Releases](https://github.com/rabin21glan/call-helper/releases)
+> **Direct APK Download:** [call-helper.apk (Latest Release)](https://github.com/Rabin18Glan/call-helper/releases/latest/download/call-helper.apk)  
+> **All Releases:** [GitHub Releases](https://github.com/Rabin18Glan/call-helper/releases)
 
 ---
 
@@ -104,4 +104,3 @@ By default, CI signs the APK automatically so it is immediately installable on A
 ## License
 
 MIT
-# call-helper
