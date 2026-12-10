@@ -1,0 +1,210 @@
+import { Theme } from "../theme.slint";
+import { ContactItem, ContactRow } from "../types.slint";
+import { Avatar } from "avatar.slint";
+import { PhoneIcon, PlusIcon } from "icons.slint";
+
+component ContactCard inherits Rectangle {
+    in property <ContactItem> contact;
+    callback call-clicked(string);
+
+    height: 236px;
+    border-radius: Theme.radius-md;
+    background: card-ta.pressed ? Theme.surface-pressed : Theme.surface;
+    border-width: 1.5px;
+    border-color: card-ta.pressed ? Theme.call-green : Theme.border;
+    drop-shadow-blur: 10px;
+    drop-shadow-color: #00000010;
+    drop-shadow-offset-y: 3px;
+
+    card-ta := TouchArea {
+        clicked => { root.call-clicked(root.contact.id); }
+    }
+
+    VerticalLayout {
+        alignment: space-between;
+        padding: 14px;
+        spacing: 10px;
+
+        HorizontalLayout {
+            alignment: center;
+            Avatar {
+                size: 108px;
+                initials: root.contact.initials;
+                color-index: root.contact.color-index;
+                has-photo: root.contact.has-photo;
+                photo: root.contact.photo;
+                ring-color: card-ta.pressed ? Theme.call-green : Theme.call-green-soft;
+                ring-width: 4px;
+            }
+        }
+
+        Text {
+            text: root.contact.name;
+            color: Theme.text-primary;
+            font-size: 21px;
+            font-weight: 800;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+
+        Rectangle {
+            height: 42px;
+            border-radius: Theme.radius-pill;
+            background: card-ta.pressed ? Theme.call-green-pressed : Theme.call-green;
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 8px;
+
+                VerticalLayout {
+                    alignment: center;
+                    PhoneIcon {
+                        width: 19px;
+                        height: 19px;
+                        icon-color: Theme.text-on-accent;
+                    }
+                }
+
+                Text {
+                    text: "CALL";
+                    color: Theme.text-on-accent;
+                    font-size: 16px;
+                    font-weight: 800;
+                    letter-spacing: 1.2px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+export component MaxView inherits Rectangle {
+    in property <[ContactRow]> contact-rows;
+    in property <int> total-contacts: 0;
+
+    callback call-clicked(string);
+    callback add-first-clicked();
+
+    background: transparent;
+
+    if root.total-contacts == 0: Rectangle {
+        x: 20px;
+        y: 8px;
+        width: root.width - 40px;
+        height: root.height - 24px;
+        background: Theme.surface;
+        border-radius: Theme.radius-lg;
+        border-width: 1.5px;
+        border-color: Theme.border;
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 20px;
+            padding: 28px;
+
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 104px;
+                    height: 104px;
+                    border-radius: 52px;
+                    background: Theme.call-green-soft;
+
+                    PhoneIcon {
+                        width: 48px;
+                        height: 48px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        icon-color: Theme.call-green;
+                    }
+                }
+            }
+
+            Text {
+                text: "Add Family & Friends";
+                color: Theme.text-primary;
+                font-size: 28px;
+                font-weight: 800;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: "In Max mode you can add as many people as you want for one-tap calling.";
+                color: Theme.text-secondary;
+                font-size: 17px;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+
+            Rectangle {
+                height: 68px;
+                border-radius: Theme.radius-pill;
+                background: add-ta.pressed ? Theme.call-green-pressed : Theme.call-green;
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 10px;
+
+                    VerticalLayout {
+                        alignment: center;
+                        PlusIcon {
+                            width: 26px;
+                            height: 26px;
+                            icon-color: Theme.text-on-accent;
+                        }
+                    }
+
+                    Text {
+                        text: "Add First Person";
+                        color: Theme.text-on-accent;
+                        font-size: 22px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                add-ta := TouchArea {
+                    clicked => { root.add-first-clicked(); }
+                }
+            }
+        }
+    }
+
+    if root.total-contacts > 0: Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: root.width;
+        content-height: grid-layout.preferred-height;
+
+        grid-layout := VerticalLayout {
+            width: root.width;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 8px;
+            padding-bottom: 24px;
+            spacing: 14px;
+
+            for row in root.contact-rows: HorizontalLayout {
+                spacing: 14px;
+
+                ContactCard {
+                    horizontal-stretch: 1;
+                    contact: row.left;
+                    call-clicked(id) => { root.call-clicked(id); }
+                }
+
+                if row.has-right: ContactCard {
+                    horizontal-stretch: 1;
+                    contact: row.right;
+                    call-clicked(id) => { root.call-clicked(id); }
+                }
+
+                if !row.has-right && root.total-contacts > 1: Rectangle {
+                    horizontal-stretch: 1;
+                    background: transparent;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,44 @@
+import { Theme } from "../theme.slint";
+
+export component Avatar inherits Rectangle {
+    in property <length> size: 96px;
+    in property <string> initials: "?";
+    in property <int> color-index: 0;
+    in property <bool> has-photo: false;
+    in property <image> photo;
+    in property <color> ring-color: Theme.call-green-soft;
+    in property <length> ring-width: 4px;
+
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.ring-color;
+
+    Rectangle {
+        x: root.ring-width;
+        y: root.ring-width;
+        width: root.size - root.ring-width * 2;
+        height: root.size - root.ring-width * 2;
+        border-radius: self.width / 2;
+        clip: true;
+        background: Theme.avatar-color(root.color-index);
+
+        if root.has-photo: Image {
+            width: 100%;
+            height: 100%;
+            source: root.photo;
+            image-fit: cover;
+        }
+
+        if !root.has-photo: Text {
+            width: 100%;
+            height: 100%;
+            text: root.initials;
+            color: #FFFFFF;
+            font-size: (root.size - root.ring-width * 2) * 0.38;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

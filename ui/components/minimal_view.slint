@@ -1,0 +1,183 @@
+import { Theme } from "../theme.slint";
+import { ContactItem } from "../types.slint";
+import { Avatar } from "avatar.slint";
+import { PhoneIcon, PlusIcon } from "icons.slint";
+
+export component MinimalView inherits Rectangle {
+    in property <bool> has-contact: false;
+    in property <ContactItem> contact;
+
+    callback call-clicked(string);
+    callback add-first-clicked();
+
+    background: transparent;
+
+    if !root.has-contact: Rectangle {
+        x: 20px;
+        y: 8px;
+        width: root.width - 40px;
+        height: root.height - 24px;
+        background: Theme.surface;
+        border-radius: Theme.radius-lg;
+        border-width: 1.5px;
+        border-color: Theme.border;
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 20px;
+            padding: 28px;
+
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 104px;
+                    height: 104px;
+                    border-radius: 52px;
+                    background: Theme.call-green-soft;
+
+                    PhoneIcon {
+                        width: 48px;
+                        height: 48px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        icon-color: Theme.call-green;
+                    }
+                }
+            }
+
+            Text {
+                text: "No Contact Yet";
+                color: Theme.text-primary;
+                font-size: 28px;
+                font-weight: 800;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: "Add one person with their photo and phone number for effortless one-tap calling.";
+                color: Theme.text-secondary;
+                font-size: 17px;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+
+            Rectangle {
+                height: 68px;
+                border-radius: Theme.radius-pill;
+                background: add-ta.pressed ? Theme.call-green-pressed : Theme.call-green;
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 10px;
+                    padding-left: 24px;
+                    padding-right: 24px;
+
+                    VerticalLayout {
+                        alignment: center;
+                        PlusIcon {
+                            width: 26px;
+                            height: 26px;
+                            icon-color: Theme.text-on-accent;
+                        }
+                    }
+
+                    Text {
+                        text: "Add Person";
+                        color: Theme.text-on-accent;
+                        font-size: 22px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                add-ta := TouchArea {
+                    clicked => { root.add-first-clicked(); }
+                }
+            }
+        }
+    }
+
+    if root.has-contact: Rectangle {
+        x: 20px;
+        y: 8px;
+        width: root.width - 40px;
+        height: root.height - 24px;
+        border-radius: Theme.radius-lg;
+        background: call-ta.pressed ? Theme.surface-pressed : Theme.surface;
+        border-width: 2px;
+        border-color: call-ta.pressed ? Theme.call-green : Theme.border;
+        drop-shadow-blur: 18px;
+        drop-shadow-color: #00000014;
+        drop-shadow-offset-y: 6px;
+
+        call-ta := TouchArea {
+            clicked => { root.call-clicked(root.contact.id); }
+        }
+
+        VerticalLayout {
+            alignment: space-between;
+            padding: 28px;
+            spacing: 20px;
+
+            // Upper / center identity block: huge photo + clear large name
+            VerticalLayout {
+                alignment: center;
+                spacing: 22px;
+                vertical-stretch: 1;
+
+                HorizontalLayout {
+                    alignment: center;
+                    Avatar {
+                        size: min(220px, min(root.width - 110px, root.height * 0.38));
+                        initials: root.contact.initials;
+                        color-index: root.contact.color-index;
+                        has-photo: root.contact.has-photo;
+                        photo: root.contact.photo;
+                        ring-color: call-ta.pressed ? Theme.call-green : Theme.call-green-soft;
+                        ring-width: 7px;
+                    }
+                }
+
+                Text {
+                    text: root.contact.name;
+                    color: Theme.text-primary;
+                    font-size: 38px;
+                    font-weight: 800;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+
+            // Bottom unmistakable CALL action pill (entire card is also tappable)
+            Rectangle {
+                height: 82px;
+                border-radius: Theme.radius-pill;
+                background: call-ta.pressed ? Theme.call-green-pressed : Theme.call-green;
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 14px;
+
+                    VerticalLayout {
+                        alignment: center;
+                        PhoneIcon {
+                            width: 34px;
+                            height: 34px;
+                            icon-color: Theme.text-on-accent;
+                        }
+                    }
+
+                    Text {
+                        text: "CALL";
+                        color: Theme.text-on-accent;
+                        font-size: 30px;
+                        font-weight: 800;
+                        letter-spacing: 2px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

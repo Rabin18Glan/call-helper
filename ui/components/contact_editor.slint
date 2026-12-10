@@ -1,0 +1,319 @@
+import { Theme } from "../theme.slint";
+import { Avatar } from "avatar.slint";
+import { BackIcon, CameraIcon } from "icons.slint";
+
+export component ContactEditor inherits Rectangle {
+    in property <bool> is-editing: false;
+    in-out property <string> name-text: "";
+    in-out property <string> phone-text: "";
+    in property <string> preview-initials: "?";
+    in property <int> preview-color-index: 0;
+    in property <bool> has-photo: false;
+    in property <image> preview-photo;
+    in property <string> error-message: "";
+
+    callback cancel-clicked();
+    callback pick-photo-clicked();
+    callback clear-photo-clicked();
+    callback save-clicked(string, string);
+
+    background: Theme.bg;
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 8px;
+        padding-bottom: 16px;
+        spacing: 16px;
+
+        // Top bar
+        HorizontalLayout {
+            height: 52px;
+            alignment: space-between;
+
+            Rectangle {
+                width: 110px;
+                height: 44px;
+                border-radius: Theme.radius-pill;
+                background: cancel-ta.pressed ? Theme.surface-pressed : Theme.surface;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    VerticalLayout {
+                        alignment: center;
+                        BackIcon {
+                            width: 20px;
+                            height: 20px;
+                            icon-color: Theme.text-primary;
+                        }
+                    }
+                    Text {
+                        text: "Cancel";
+                        color: Theme.text-primary;
+                        font-size: 16px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                cancel-ta := TouchArea {
+                    clicked => { root.cancel-clicked(); }
+                }
+            }
+
+            Text {
+                text: root.is-editing ? "Edit Person" : "Add Person";
+                color: Theme.text-primary;
+                font-size: 22px;
+                font-weight: 800;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+                horizontal-stretch: 1;
+            }
+
+            Rectangle {
+                width: 110px;
+                background: transparent;
+            }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+            content-width: self.width;
+            content-height: form-layout.preferred-height;
+
+            form-layout := VerticalLayout {
+                width: parent.width;
+                spacing: 18px;
+                padding-bottom: 24px;
+
+                // Photo Picker Section
+                Rectangle {
+                    border-radius: Theme.radius-md;
+                    background: Theme.surface;
+                    border-width: 1px;
+                    border-color: Theme.border;
+
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 14px;
+                        alignment: center;
+
+                        HorizontalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 128px;
+                                height: 128px;
+                                background: transparent;
+
+                                Avatar {
+                                    size: 128px;
+                                    initials: root.preview-initials;
+                                    color-index: root.preview-color-index;
+                                    has-photo: root.has-photo;
+                                    photo: root.preview-photo;
+                                    ring-color: Theme.call-green-soft;
+                                    ring-width: 4px;
+                                }
+
+                                TouchArea {
+                                    clicked => { root.pick-photo-clicked(); }
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 10px;
+
+                            Rectangle {
+                                height: 44px;
+                                min-width: 164px;
+                                border-radius: Theme.radius-pill;
+                                background: pick-ta.pressed ? Theme.surface-pressed : Theme.surface-muted;
+
+                                HorizontalLayout {
+                                    alignment: center;
+                                    padding-left: 16px;
+                                    padding-right: 16px;
+                                    spacing: 8px;
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        CameraIcon {
+                                            width: 20px;
+                                            height: 20px;
+                                            icon-color: Theme.text-primary;
+                                        }
+                                    }
+
+                                    Text {
+                                        text: root.has-photo ? "Change Photo" : "Choose Photo";
+                                        color: Theme.text-primary;
+                                        font-size: 15px;
+                                        font-weight: 700;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                pick-ta := TouchArea {
+                                    clicked => { root.pick-photo-clicked(); }
+                                }
+                            }
+
+                            if root.has-photo: Rectangle {
+                                height: 44px;
+                                min-width: 96px;
+                                border-radius: Theme.radius-pill;
+                                background: clear-ta.pressed ? #FECACA : Theme.danger-soft;
+
+                                Text {
+                                    text: "Remove";
+                                    color: Theme.danger;
+                                    font-size: 15px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+
+                                clear-ta := TouchArea {
+                                    clicked => { root.clear-photo-clicked(); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Name Input
+                VerticalLayout {
+                    spacing: 8px;
+
+                    Text {
+                        text: "Name";
+                        color: Theme.text-primary;
+                        font-size: 16px;
+                        font-weight: 800;
+                    }
+
+                    Rectangle {
+                        height: 58px;
+                        border-radius: 16px;
+                        background: Theme.surface;
+                        border-width: name-input.has-focus ? 2px : 1.5px;
+                        border-color: name-input.has-focus ? Theme.call-green : Theme.border;
+
+                        if root.name-text == "": Text {
+                            x: 16px;
+                            width: parent.width - 32px;
+                            height: parent.height;
+                            text: "e.g. Son, Daughter, Doctor";
+                            color: #9CA3AF;
+                            font-size: 18px;
+                            vertical-alignment: center;
+                        }
+
+                        name-input := TextInput {
+                            x: 16px;
+                            width: parent.width - 32px;
+                            height: parent.height;
+                            text <=> root.name-text;
+                            color: Theme.text-primary;
+                            font-size: 18px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            single-line: true;
+                        }
+                    }
+                }
+
+                // Phone Number Input
+                VerticalLayout {
+                    spacing: 8px;
+
+                    Text {
+                        text: "Phone Number";
+                        color: Theme.text-primary;
+                        font-size: 16px;
+                        font-weight: 800;
+                    }
+
+                    Rectangle {
+                        height: 58px;
+                        border-radius: 16px;
+                        background: Theme.surface;
+                        border-width: phone-input.has-focus ? 2px : 1.5px;
+                        border-color: phone-input.has-focus ? Theme.call-green : Theme.border;
+
+                        if root.phone-text == "": Text {
+                            x: 16px;
+                            width: parent.width - 32px;
+                            height: parent.height;
+                            text: "e.g. +1 555 234 5678";
+                            color: #9CA3AF;
+                            font-size: 18px;
+                            vertical-alignment: center;
+                        }
+
+                        phone-input := TextInput {
+                            x: 16px;
+                            width: parent.width - 32px;
+                            height: parent.height;
+                            text <=> root.phone-text;
+                            color: Theme.text-primary;
+                            font-size: 18px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            single-line: true;
+                        }
+                    }
+                }
+
+                // Inline Validation Error
+                if root.error-message != "": Rectangle {
+                    border-radius: 14px;
+                    background: Theme.danger-soft;
+                    min-height: 48px;
+
+                    HorizontalLayout {
+                        padding: 12px;
+                        Text {
+                            text: root.error-message;
+                            color: Theme.danger;
+                            font-size: 15px;
+                            font-weight: 700;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Save Button
+                Rectangle {
+                    height: 64px;
+                    border-radius: Theme.radius-pill;
+                    background: save-ta.pressed ? Theme.call-green-pressed : Theme.call-green;
+
+                    Text {
+                        text: root.is-editing ? "Save Changes" : "Save Person";
+                        color: Theme.text-on-accent;
+                        font-size: 20px;
+                        font-weight: 800;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    save-ta := TouchArea {
+                        clicked => {
+                            root.save-clicked(root.name-text, root.phone-text);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

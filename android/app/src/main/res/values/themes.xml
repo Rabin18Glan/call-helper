@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.CallHelper" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:navigationBarColor">@color/app_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <color name="app_bg">#F8F6F2</color>
+</resources>

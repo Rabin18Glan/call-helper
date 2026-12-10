@@ -1,0 +1,472 @@
+import { Theme } from "../theme.slint";
+import { ContactItem } from "../types.slint";
+import { Avatar } from "avatar.slint";
+import { BackIcon, EditIcon, PlusIcon, StarIcon, TrashIcon } from "icons.slint";
+
+export component SettingsView inherits Rectangle {
+    in property <bool> is-minimal-mode: true;
+    in property <[ContactItem]> contacts;
+
+    property <string> pending-delete-id: "";
+    property <string> pending-delete-name: "";
+
+    callback back-clicked();
+    callback mode-changed(bool);
+    callback add-contact-clicked();
+    callback edit-contact-clicked(string);
+    callback delete-contact-confirmed(string);
+    callback set-primary-clicked(string);
+
+    background: Theme.bg;
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 8px;
+        padding-bottom: 16px;
+        spacing: 16px;
+
+        // Top Bar
+        HorizontalLayout {
+            height: 52px;
+            alignment: space-between;
+
+            Rectangle {
+                width: 104px;
+                height: 44px;
+                border-radius: Theme.radius-pill;
+                background: back-ta.pressed ? Theme.surface-pressed : Theme.surface;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    VerticalLayout {
+                        alignment: center;
+                        BackIcon {
+                            width: 20px;
+                            height: 20px;
+                            icon-color: Theme.text-primary;
+                        }
+                    }
+                    Text {
+                        text: "Done";
+                        color: Theme.text-primary;
+                        font-size: 16px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                back-ta := TouchArea {
+                    clicked => { root.back-clicked(); }
+                }
+            }
+
+            Text {
+                text: "Setup";
+                color: Theme.text-primary;
+                font-size: 22px;
+                font-weight: 800;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+                horizontal-stretch: 1;
+            }
+
+            // Symmetric spacer to keep title centered
+            Rectangle {
+                width: 104px;
+                background: transparent;
+            }
+        }
+
+        // Mode Switcher Card
+        Rectangle {
+            background: Theme.surface;
+            border-radius: Theme.radius-md;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+
+                Text {
+                    text: "Mode";
+                    color: Theme.text-primary;
+                    font-size: 17px;
+                    font-weight: 800;
+                }
+
+                Rectangle {
+                    height: 62px;
+                    border-radius: 16px;
+                    background: Theme.surface-muted;
+
+                    HorizontalLayout {
+                        padding: 4px;
+                        spacing: 6px;
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: 12px;
+                            background: root.is-minimal-mode ? Theme.call-green : transparent;
+
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 2px;
+                                Text {
+                                    text: "Minimal";
+                                    color: root.is-minimal-mode ? Theme.text-on-accent : Theme.text-primary;
+                                    font-size: 17px;
+                                    font-weight: 800;
+                                    horizontal-alignment: center;
+                                }
+                                Text {
+                                    text: "1 big button";
+                                    color: root.is-minimal-mode ? #DCFCE7 : Theme.text-secondary;
+                                    font-size: 12px;
+                                    horizontal-alignment: center;
+                                }
+                            }
+
+                            TouchArea {
+                                clicked => { root.mode-changed(true); }
+                            }
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: 12px;
+                            background: !root.is-minimal-mode ? Theme.call-green : transparent;
+
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 2px;
+                                Text {
+                                    text: "Max";
+                                    color: !root.is-minimal-mode ? Theme.text-on-accent : Theme.text-primary;
+                                    font-size: 17px;
+                                    font-weight: 800;
+                                    horizontal-alignment: center;
+                                }
+                                Text {
+                                    text: "Unlimited contacts";
+                                    color: !root.is-minimal-mode ? #DCFCE7 : Theme.text-secondary;
+                                    font-size: 12px;
+                                    horizontal-alignment: center;
+                                }
+                            }
+
+                            TouchArea {
+                                clicked => { root.mode-changed(false); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Contacts Header + Add Button
+        HorizontalLayout {
+            height: 44px;
+            alignment: space-between;
+
+            Text {
+                text: "Contacts (" + root.contacts.length + ")";
+                color: Theme.text-primary;
+                font-size: 18px;
+                font-weight: 800;
+                vertical-alignment: center;
+            }
+
+            Rectangle {
+                width: 146px;
+                height: 42px;
+                border-radius: Theme.radius-pill;
+                background: add-btn-ta.pressed ? Theme.call-green-pressed : Theme.call-green;
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    VerticalLayout {
+                        alignment: center;
+                        PlusIcon {
+                            width: 20px;
+                            height: 20px;
+                            icon-color: Theme.text-on-accent;
+                        }
+                    }
+                    Text {
+                        text: "Add Person";
+                        color: Theme.text-on-accent;
+                        font-size: 15px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                add-btn-ta := TouchArea {
+                    clicked => { root.add-contact-clicked(); }
+                }
+            }
+        }
+
+        // Contact List
+        Flickable {
+            vertical-stretch: 1;
+            content-width: self.width;
+            content-height: list-layout.preferred-height;
+
+            list-layout := VerticalLayout {
+                width: parent.width;
+                spacing: 10px;
+                padding-bottom: 12px;
+
+                if root.contacts.length == 0: Rectangle {
+                    height: 110px;
+                    border-radius: Theme.radius-md;
+                    background: Theme.surface;
+                    border-width: 1px;
+                    border-color: Theme.border;
+
+                    Text {
+                        text: "No contacts added yet.\nTap \"Add Person\" above to get started.";
+                        color: Theme.text-secondary;
+                        font-size: 15px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                    }
+                }
+
+                for contact in root.contacts: Rectangle {
+                    height: 82px;
+                    border-radius: Theme.radius-md;
+                    background: Theme.surface;
+                    border-width: contact.is-primary && root.is-minimal-mode ? 2px : 1px;
+                    border-color: contact.is-primary && root.is-minimal-mode ? Theme.call-green : Theme.border;
+
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        alignment: space-between;
+
+                        VerticalLayout {
+                            alignment: center;
+                            Avatar {
+                                size: 54px;
+                                initials: contact.initials;
+                                color-index: contact.color-index;
+                                has-photo: contact.has-photo;
+                                photo: contact.photo;
+                                ring-color: contact.is-primary ? Theme.call-green-soft : Theme.surface-muted;
+                                ring-width: 2px;
+                            }
+                        }
+
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 3px;
+
+                            Text {
+                                text: contact.name;
+                                color: Theme.text-primary;
+                                font-size: 18px;
+                                font-weight: 800;
+                                overflow: elide;
+                            }
+
+                            Text {
+                                text: contact.phone;
+                                color: Theme.text-secondary;
+                                font-size: 14px;
+                                overflow: elide;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: center;
+
+                            if root.contacts.length > 1: VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 40px;
+                                    height: 40px;
+                                    border-radius: 12px;
+                                    background: contact.is-primary ? Theme.amber-soft : Theme.surface-muted;
+
+                                    StarIcon {
+                                        width: 20px;
+                                        height: 20px;
+                                        x: (parent.width - self.width) / 2;
+                                        y: (parent.height - self.height) / 2;
+                                        icon-color: contact.is-primary ? Theme.amber : #9CA3AF;
+                                    }
+
+                                    TouchArea {
+                                        clicked => { root.set-primary-clicked(contact.id); }
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 40px;
+                                    height: 40px;
+                                    border-radius: 12px;
+                                    background: Theme.primary-blue-soft;
+
+                                    EditIcon {
+                                        width: 20px;
+                                        height: 20px;
+                                        x: (parent.width - self.width) / 2;
+                                        y: (parent.height - self.height) / 2;
+                                        icon-color: Theme.primary-blue;
+                                    }
+
+                                    TouchArea {
+                                        clicked => { root.edit-contact-clicked(contact.id); }
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 40px;
+                                    height: 40px;
+                                    border-radius: 12px;
+                                    background: Theme.danger-soft;
+
+                                    TrashIcon {
+                                        width: 20px;
+                                        height: 20px;
+                                        x: (parent.width - self.width) / 2;
+                                        y: (parent.height - self.height) / 2;
+                                        icon-color: Theme.danger;
+                                    }
+
+                                    TouchArea {
+                                        clicked => {
+                                            root.pending-delete-id = contact.id;
+                                            root.pending-delete-name = contact.name;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Accidental-deletion confirmation overlay
+    if root.pending-delete-id != "": Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #00000066;
+
+        TouchArea {
+            clicked => {
+                root.pending-delete-id = "";
+                root.pending-delete-name = "";
+            }
+        }
+
+        Rectangle {
+            width: min(340px, root.width - 40px);
+            height: 204px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: Theme.radius-md;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            TouchArea { }
+
+            VerticalLayout {
+                padding: 20px;
+                spacing: 14px;
+                alignment: space-between;
+
+                VerticalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: "Remove " + root.pending-delete-name + "?";
+                        color: Theme.text-primary;
+                        font-size: 20px;
+                        font-weight: 800;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: "This contact will be removed from Call Helper.";
+                        color: Theme.text-secondary;
+                        font-size: 15px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 12px;
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 48px;
+                        border-radius: 14px;
+                        background: Theme.surface-muted;
+
+                        Text {
+                            text: "Cancel";
+                            color: Theme.text-primary;
+                            font-size: 16px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                root.pending-delete-id = "";
+                                root.pending-delete-name = "";
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 48px;
+                        border-radius: 14px;
+                        background: Theme.danger;
+
+                        Text {
+                            text: "Remove";
+                            color: Theme.text-on-accent;
+                            font-size: 16px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                root.delete-contact-confirmed(root.pending-delete-id);
+                                root.pending-delete-id = "";
+                                root.pending-delete-name = "";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

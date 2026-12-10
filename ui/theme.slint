@@ -1,0 +1,40 @@
+export global Theme {
+    // Warm, high-contrast, glare-free palette tailored for older eyes
+    out property <color> bg: #F8F6F2;
+    out property <color> surface: #FFFFFF;
+    out property <color> surface-muted: #EFECE6;
+    out property <color> surface-pressed: #ECE7DF;
+    out property <color> border: #E2DDD4;
+
+    out property <color> text-primary: #181A1B;
+    out property <color> text-secondary: #5B6168;
+    out property <color> text-on-accent: #FFFFFF;
+
+    // Unmistakable call green (WCAG AA/AAA contrast with white text)
+    out property <color> call-green: #15803D;
+    out property <color> call-green-pressed: #166534;
+    out property <color> call-green-soft: #DCFCE7;
+
+    out property <color> primary-blue: #1D4ED8;
+    out property <color> primary-blue-soft: #DBEAFE;
+
+    out property <color> amber: #B45309;
+    out property <color> amber-soft: #FEF3C7;
+
+    out property <color> danger: #B91C1C;
+    out property <color> danger-soft: #FEE2E2;
+
+    out property <length> radius-sm: 12px;
+    out property <length> radius-md: 20px;
+    out property <length> radius-lg: 28px;
+    out property <length> radius-pill: 999px;
+
+    pure public function avatar-color(index: int) -> color {
+        if (index == 0) { return #2563EB; }
+        if (index == 1) { return #0F766E; }
+        if (index == 2) { return #B45309; }
+        if (index == 3) { return #7C3AED; }
+        if (index == 4) { return #BE123C; }
+        return #0369A1;
+    }
+}

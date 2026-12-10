@@ -1,0 +1,41 @@
+[package]
+name = "call-helper"
+version = "0.1.0"
+edition = "2024"
+description = "Ultra-minimal one-tap calling app for moms and grannies, built with Rust and Slint."
+license = "MIT"
+
+[lib]
+name = "call_helper"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "call-helper"
+path = "src/main.rs"
+
+[dependencies]
+slint = "1.19.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+log = "0.4"
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "1.19.1", features = ["backend-android-activity-06"] }
+jni = "0.21"
+android_logger = "0.15"
+
+[target.'cfg(all(not(target_os = "android"), target_os = "linux"))'.dependencies]
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
+
+[target.'cfg(all(not(target_os = "android"), not(target_os = "linux")))'.dependencies]
+rfd = "0.15"
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true

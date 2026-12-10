@@ -1,0 +1,16 @@
+export struct ContactItem {
+    id: string,
+    name: string,
+    phone: string,
+    initials: string,
+    color-index: int,
+    has-photo: bool,
+    photo: image,
+    is-primary: bool,
+}
+
+export struct ContactRow {
+    left: ContactItem,
+    has-right: bool,
+    right: ContactItem,
+}
