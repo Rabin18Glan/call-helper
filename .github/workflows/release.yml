@@ -44,11 +44,19 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
+          ANDROID_JAR_PATH="$SDK_ROOT/platforms/android-35/android.jar"
+          ANDROID_D8_JAR_PATH="$SDK_ROOT/build-tools/35.0.0/lib/d8.jar"
+          test -f "$ANDROID_JAR_PATH"
+          test -f "$ANDROID_D8_JAR_PATH"
+
           {
             echo "ANDROID_HOME=$SDK_ROOT"
             echo "ANDROID_SDK_ROOT=$SDK_ROOT"
             echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/28.2.13676358"
             echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/28.2.13676358"
+            echo "ANDROID_JAR=$ANDROID_JAR_PATH"
+            echo "ANDROID_D8_JAR=$ANDROID_D8_JAR_PATH"
+            echo "ANDROID_BUILD_TOOLS_VERSION=35.0.0"
           } >> "$GITHUB_ENV"
 
       - name: Install Rust toolchain & Android target

@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JNI_LIBS_DIR="$ROOT_DIR/android/app/src/main/jniLibs"
 API_LEVEL="${ANDROID_API_LEVEL:-24}"
+COMPILE_SDK="${ANDROID_COMPILE_SDK:-35}"
+BUILD_TOOLS="${ANDROID_BUILD_TOOLS_VERSION:-35.0.0}"
 BUILD_MODE="${1:-release}"
 
 CARGO_FLAG=""
@@ -17,6 +19,16 @@ fi
 
 if [[ -n "${ANDROID_SDK_ROOT:-}" && -z "${ANDROID_HOME:-}" ]]; then
     export ANDROID_HOME="$ANDROID_SDK_ROOT"
+fi
+
+if [[ -n "${ANDROID_HOME:-}" ]]; then
+    if [[ -z "${ANDROID_JAR:-}" && -f "$ANDROID_HOME/platforms/android-${COMPILE_SDK}/android.jar" ]]; then
+        export ANDROID_JAR="$ANDROID_HOME/platforms/android-${COMPILE_SDK}/android.jar"
+    fi
+    if [[ -z "${ANDROID_D8_JAR:-}" && -f "$ANDROID_HOME/build-tools/${BUILD_TOOLS}/lib/d8.jar" ]]; then
+        export ANDROID_D8_JAR="$ANDROID_HOME/build-tools/${BUILD_TOOLS}/lib/d8.jar"
+        export ANDROID_BUILD_TOOLS_VERSION="$BUILD_TOOLS"
+    fi
 fi
 
 echo "==> Building Rust native library for arm64-v8a ($BUILD_MODE)..."
