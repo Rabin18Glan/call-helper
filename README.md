@@ -67,7 +67,7 @@ Or manually with `cargo-ndk` + Gradle:
 
 ```bash
 # 1. Compile Rust native library into android/app/src/main/jniLibs
-cargo ndk -t arm64-v8a -p 24 -o android/app/src/main/jniLibs build --release --lib
+cargo ndk -t arm64-v8a --platform 24 -o android/app/src/main/jniLibs build --release --lib
 
 # 2. Package the Android APK
 cd android

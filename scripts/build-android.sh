@@ -25,7 +25,7 @@ rm -rf "$JNI_LIBS_DIR/armeabi-v7a"
 if command -v cargo-ndk >/dev/null 2>&1; then
     cargo ndk \
         -t arm64-v8a \
-        -p "$API_LEVEL" \
+        --platform "$API_LEVEL" \
         -o "$JNI_LIBS_DIR" \
         build $CARGO_FLAG --lib
 else
